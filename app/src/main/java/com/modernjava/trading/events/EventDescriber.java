@@ -1,33 +1,29 @@
 package com.modernjava.trading.events;
 
-import com.modernjava.trading.domain.Order;
-import com.modernjava.trading.domain.Trade;
-
 /**
- * Turns events into one-line messages for the blotter.
- *
- * <p>Java 11 style: an instanceof chain with casts and a runtime fallback, so a
- * missing branch is only found when that event shows up in production.
+ * Turns events into one-line messages for the blotter. The switch has no default
+ * branch: adding a new event type is a compile error here until it is handled.
  */
 public final class EventDescriber {
 
     public String describe(OrderEvent event) {
-        if (event instanceof OrderAccepted) {
-            Order order = ((OrderAccepted) event).getOrder();
-            return "ACCEPTED " + order.orderId() + " " + order.side() + " "
-                    + order.quantity() + " " + order.symbol() + " @ " + order.priceTicks();
-        } else if (event instanceof OrderRejected) {
-            OrderRejected rejected = (OrderRejected) event;
-            return "REJECTED " + rejected.getOrderId() + ": " + rejected.getReason();
-        } else if (event instanceof TradeExecuted) {
-            Trade trade = ((TradeExecuted) event).getTrade();
-            return "TRADE #" + trade.tradeId() + " " + trade.quantity() + " " + trade.symbol()
-                    + " @ " + trade.priceTicks() + " (buy " + trade.buyOrderId()
-                    + ", sell " + trade.sellOrderId() + ")";
-        } else if (event instanceof OrderCancelled) {
-            OrderCancelled cancelled = (OrderCancelled) event;
-            return "CANCELLED " + cancelled.getOrderId() + " (" + cancelled.getCancelledQuantity() + " left)";
-        }
-        throw new IllegalArgumentException("Unknown event type: " + event.getClass().getName());
+        return switch (event) {
+            case OrderAccepted accepted -> {
+                var order = accepted.order();
+                yield "ACCEPTED " + order.orderId() + " " + order.side() + " "
+                        + order.quantity() + " " + order.symbol() + " @ " + order.priceTicks();
+            }
+            case OrderRejected rejected -> "REJECTED " + rejected.orderId() + ": " + rejected.reason();
+            case TradeExecuted executed -> {
+                var trade = executed.trade();
+                yield "TRADE #" + trade.tradeId() + " " + trade.quantity() + " " + trade.symbol()
+                        + " @ " + trade.priceTicks() + " (buy " + trade.buyOrderId()
+                        + ", sell " + trade.sellOrderId() + ")";
+            }
+            case OrderCancelled cancelled ->
+                    "CANCELLED " + cancelled.orderId() + " (" + cancelled.cancelledQuantity() + " left)";
+            case OrderExpired expired ->
+                    "EXPIRED " + expired.orderId() + " (" + expired.expiredQuantity() + " left)";
+        };
     }
 }

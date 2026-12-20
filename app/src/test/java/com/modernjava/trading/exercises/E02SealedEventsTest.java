@@ -19,8 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e02}.
  */
-@Tag("exercise")
-@Tag("e02")
 @DisplayName("Exercise 2: sealed types and switch")
 class E02SealedEventsTest {
 

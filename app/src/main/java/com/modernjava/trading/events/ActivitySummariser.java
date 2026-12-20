@@ -20,15 +20,15 @@ public final class ActivitySummariser {
             } else if (event instanceof OrderRejected) {
                 rejected++;
             } else if (event instanceof TradeExecuted) {
-                Trade trade = ((TradeExecuted) event).getTrade();
+                Trade trade = ((TradeExecuted) event).trade();
                 tradedQuantity += trade.quantity();
                 tradedNotional += trade.priceTicks() * trade.quantity();
             } else if (event instanceof OrderCancelled) {
                 OrderCancelled cancelled = (OrderCancelled) event;
-                removedQuantity += cancelled.getCancelledQuantity();
+                removedQuantity += cancelled.cancelledQuantity();
             } else if (event instanceof OrderExpired) {
                 OrderCancelled expired = (OrderCancelled) event;
-                removedQuantity += expired.getCancelledQuantity();
+                removedQuantity += expired.cancelledQuantity();
             }
         }
         return new ActivitySummary(accepted, rejected, tradedQuantity, tradedNotional, removedQuantity);
