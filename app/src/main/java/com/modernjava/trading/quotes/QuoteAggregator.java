@@ -3,133 +3,100 @@ package com.modernjava.trading.quotes;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.StructuredTaskScope.Joiner;
+import java.util.concurrent.StructuredTaskScope.Subtask;
 
 /**
  * Asks every venue for a quote in parallel and builds the best bid and offer from
  * those that answer within the timeout.
  *
- * <p>Java 11 style: a shared fixed thread pool, {@code invokeAll} with a timeout,
- * and the {@link RequestContext} copied onto each pool thread by hand.
+ * <p>Each request opens a {@link StructuredTaskScope}: venue calls are forked as
+ * virtual threads, and none of them outlives the method that started it, whether it
+ * succeeds, fails, times out or is interrupted.
  */
 public final class QuoteAggregator implements AutoCloseable {
 
     private final List<VenueClient> venues;
-    private final ExecutorService executor;
-    private final boolean ownsExecutor;
     private final Duration timeout;
     private final AuditTrail audit;
 
-    /** Uses the caller's executor, which the caller shuts down. */
-    public QuoteAggregator(List<VenueClient> venues, ExecutorService executor, Duration timeout, AuditTrail audit) {
-        this(venues, executor, false, timeout, audit);
-    }
-
-    private QuoteAggregator(List<VenueClient> venues, ExecutorService executor, boolean ownsExecutor,
-                            Duration timeout, AuditTrail audit) {
-        this.venues = new ArrayList<>(venues);
-        this.executor = executor;
-        this.ownsExecutor = ownsExecutor;
+    public QuoteAggregator(List<VenueClient> venues, Duration timeout, AuditTrail audit) {
+        this.venues = List.copyOf(venues);
         this.timeout = timeout;
         this.audit = audit;
     }
 
-    /**
-     * The production setup: a new virtual thread for every venue call. Venue calls spend
-     * nearly all their time waiting on the network, so there is no reason to cap them at
-     * the number of CPU cores.
-     */
     public static QuoteAggregator create(List<VenueClient> venues, Duration timeout, AuditTrail audit) {
-        return new QuoteAggregator(venues, Executors.newVirtualThreadPerTaskExecutor(), true, timeout, audit);
+        return new QuoteAggregator(venues, timeout, audit);
     }
 
     /** Must be called with a {@link RequestContext} set on the calling thread. */
     public AggregatedQuote aggregate(String symbol) throws NoQuotesException, InterruptedException {
         RequestContext context = RequestContext.current();
 
-        List<Callable<Quote>> tasks = new ArrayList<>();
-        for (VenueClient venue : venues) {
-            tasks.add(() -> {
-                RequestContext.set(context);
-                try {
-                    Quote quote = venue.fetchQuote(symbol);
-                    audit.record(venue.name(), "OK");
-                    return quote;
-                } catch (VenueException e) {
-                    audit.record(venue.name(), "FAILED");
-                    throw e;
-                } finally {
-                    RequestContext.clear();
-                }
-            });
+        List<Subtask<Quote>> calls = new ArrayList<>();
+        try (var scope = StructuredTaskScope.open(Joiner.<Quote>awaitAll(), cf -> cf.withTimeout(timeout))) {
+            for (VenueClient venue : venues) {
+                calls.add(scope.fork(() -> callVenue(context, venue, symbol, "OK")));
+            }
+            try {
+                scope.join();
+            } catch (StructuredTaskScope.TimeoutException e) {
+                // Use whatever arrived in time. Closing the scope interrupts the rest.
+            }
         }
 
-        List<Future<Quote>> futures = executor.invokeAll(tasks, timeout.toMillis(), TimeUnit.MILLISECONDS);
-
         List<Quote> quotes = new ArrayList<>();
-        for (int i = 0; i < futures.size(); i++) {
-            try {
-                quotes.add(futures.get(i).get());
-            } catch (CancellationException e) {
-                audit.record(venues.get(i).name(), "TIMEOUT");
-            } catch (ExecutionException e) {
-                // already recorded as FAILED by the task
+        for (int i = 0; i < calls.size(); i++) {
+            Subtask<Quote> call = calls.get(i);
+            switch (call.state()) {
+                case SUCCESS -> quotes.add(call.get());
+                case UNAVAILABLE -> audit.record(venues.get(i).name(), "TIMEOUT");
+                case FAILED -> { } // already recorded as FAILED by the call itself
             }
         }
         return best(symbol, quotes);
     }
 
     /**
-     * Asks every venue for a firm quote and takes the first one that confirms. The other
-     * requests are no longer needed and should stop, so we are not committed at two venues.
+     * Asks every venue for a firm quote and takes the first one that confirms. As soon
+     * as one succeeds the scope is cancelled, so the other calls are interrupted before
+     * this method returns.
      */
     public Quote firmQuote(String symbol) throws NoQuotesException, InterruptedException {
         RequestContext context = RequestContext.current();
 
-        List<CompletableFuture<Quote>> futures = new ArrayList<>();
-        for (VenueClient venue : venues) {
-            futures.add(CompletableFuture.supplyAsync(() -> {
-                RequestContext.set(context);
-                try {
-                    Quote quote = venue.fetchQuote(symbol);
-                    audit.record(venue.name(), "FIRM");
-                    return quote;
-                } catch (VenueException e) {
-                    throw new CompletionException(e);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new CompletionException(e);
-                } finally {
-                    RequestContext.clear();
-                }
-            }, executor));
-        }
-
-        try {
-            Object first = CompletableFuture.anyOf(futures.toArray(new CompletableFuture<?>[0]))
-                    .get(timeout.toMillis(), TimeUnit.MILLISECONDS);
-            for (CompletableFuture<Quote> future : futures) {
-                future.cancel(true);
+        try (var scope = StructuredTaskScope.open(Joiner.<Quote>anySuccessfulResultOrThrow(),
+                cf -> cf.withTimeout(timeout))) {
+            for (VenueClient venue : venues) {
+                scope.fork(() -> callVenue(context, venue, symbol, "FIRM"));
             }
-            return (Quote) first;
-        } catch (ExecutionException | TimeoutException e) {
-            throw new NoQuotesException("No firm quote for " + symbol + ": " + e.getMessage());
+            return scope.join();
+        } catch (StructuredTaskScope.FailedException e) {
+            throw new NoQuotesException("No firm quote for " + symbol + ": every venue failed");
+        } catch (StructuredTaskScope.TimeoutException e) {
+            throw new NoQuotesException("No firm quote for " + symbol + " within " + timeout);
         }
     }
 
+    /** Nothing to release: each request's threads end with its scope. */
     @Override
     public void close() {
-        if (ownsExecutor) {
-            executor.shutdownNow();
+    }
+
+    private Quote callVenue(RequestContext context, VenueClient venue, String symbol, String outcome)
+            throws VenueException, InterruptedException {
+        RequestContext.set(context);
+        try {
+            Quote quote = venue.fetchQuote(symbol);
+            audit.record(venue.name(), outcome);
+            return quote;
+        } catch (VenueException e) {
+            audit.record(venue.name(), "FAILED");
+            throw e;
+        } finally {
+            RequestContext.clear();
         }
     }
 
@@ -137,8 +104,8 @@ public final class QuoteAggregator implements AutoCloseable {
         if (quotes.isEmpty()) {
             throw new NoQuotesException("No venue quoted " + symbol + " in time");
         }
-        Quote bestBid = quotes.get(0);
-        Quote bestAsk = quotes.get(0);
+        Quote bestBid = quotes.getFirst();
+        Quote bestAsk = quotes.getFirst();
         List<String> responded = new ArrayList<>();
         for (Quote quote : quotes) {
             responded.add(quote.venue());

@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -19,22 +17,19 @@ class QuoteAggregatorTest {
     private static final Duration TIMEOUT = Duration.ofMillis(300);
 
     private final AuditTrail audit = new AuditTrail();
-    private ExecutorService executor;
 
     @BeforeEach
     void setUp() {
-        executor = Executors.newFixedThreadPool(4);
         RequestContext.set(new RequestContext("trader-42", "req-1"));
     }
 
     @AfterEach
     void tearDown() {
         RequestContext.clear();
-        executor.shutdownNow();
     }
 
     private QuoteAggregator aggregatorFor(VenueClient... venues) {
-        return new QuoteAggregator(List.of(venues), executor, TIMEOUT, audit);
+        return new QuoteAggregator(List.of(venues), TIMEOUT, audit);
     }
 
     @Test

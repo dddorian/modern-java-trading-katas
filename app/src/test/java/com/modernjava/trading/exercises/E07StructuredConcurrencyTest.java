@@ -25,8 +25,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e07}.
  */
-@Tag("exercise")
-@Tag("e07")
 @DisplayName("Exercise 7: structured concurrency")
 class E07StructuredConcurrencyTest {
 
