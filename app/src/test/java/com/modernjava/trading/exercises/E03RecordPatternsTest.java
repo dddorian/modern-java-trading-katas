@@ -25,8 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e03}.
  */
-@Tag("exercise")
-@Tag("e03")
 @DisplayName("Exercise 3: record patterns")
 class E03RecordPatternsTest {
 

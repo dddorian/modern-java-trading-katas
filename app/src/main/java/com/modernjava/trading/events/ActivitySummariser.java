@@ -8,29 +8,19 @@ import java.util.List;
 public final class ActivitySummariser {
 
     public ActivitySummary summarise(List<OrderEvent> events) {
-        int accepted = 0;
-        int rejected = 0;
-        long tradedQuantity = 0;
-        long tradedNotional = 0;
-        long removedQuantity = 0;
+        return events.stream()
+                .map(ActivitySummariser::contribution)
+                .reduce(ActivitySummary.EMPTY, ActivitySummary::plus);
+    }
 
-        for (OrderEvent event : events) {
-            if (event instanceof OrderAccepted) {
-                accepted++;
-            } else if (event instanceof OrderRejected) {
-                rejected++;
-            } else if (event instanceof TradeExecuted) {
-                Trade trade = ((TradeExecuted) event).trade();
-                tradedQuantity += trade.quantity();
-                tradedNotional += trade.priceTicks() * trade.quantity();
-            } else if (event instanceof OrderCancelled) {
-                OrderCancelled cancelled = (OrderCancelled) event;
-                removedQuantity += cancelled.cancelledQuantity();
-            } else if (event instanceof OrderExpired) {
-                OrderCancelled expired = (OrderCancelled) event;
-                removedQuantity += expired.cancelledQuantity();
-            }
-        }
-        return new ActivitySummary(accepted, rejected, tradedQuantity, tradedNotional, removedQuantity);
+    private static ActivitySummary contribution(OrderEvent event) {
+        return switch (event) {
+            case OrderAccepted _ -> new ActivitySummary(1, 0, 0, 0, 0);
+            case OrderRejected _ -> new ActivitySummary(0, 1, 0, 0, 0);
+            case TradeExecuted(_, Trade(_, _, _, _, long price, long quantity)) ->
+                    new ActivitySummary(0, 0, quantity, price * quantity, 0);
+            case OrderCancelled(_, long quantity) -> new ActivitySummary(0, 0, 0, 0, quantity);
+            case OrderExpired(_, long quantity) -> new ActivitySummary(0, 0, 0, 0, quantity);
+        };
     }
 }
