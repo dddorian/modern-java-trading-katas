@@ -23,7 +23,8 @@ app/src/main/java/com/modernjava/trading
 ├── domain   Order, Trade, Side
 ├── events   OrderEvent hierarchy and EventDescriber
 ├── book     OrderBook (matching) and PriceLevel
-├── quotes   QuoteAggregator, venues, RequestContext, AuditTrail
+├── quotes   QuoteAggregator, TradingDesk, venues, RequestContext, AuditTrail
+├── tape     TradeTape
 └── report   TradeReportFormatter
 ```
 
@@ -31,6 +32,9 @@ app/src/main/java/com/modernjava/trading
 
 - JDK 25 (any distribution, e.g. Temurin 25)
 - Nothing else: the Maven wrapper downloads Maven 3.9.16
+
+The build compiles and tests with `--enable-preview`, because structured concurrency is
+a preview API in Java 25. In your IDE, set the language level to "25 (Preview)".
 
 ## Build
 
