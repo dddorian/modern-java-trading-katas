@@ -18,11 +18,18 @@ it and see what happens:
 | 4 | [Sequenced collections](04-sequenced-collections.md) | `E04SequencedCollectionsTest` | A wrong-end eviction bug |
 | 5 | [Text blocks](05-text-blocks.md) | `E05TextBlocksTest` | A missing email template |
 
-Do them in order: each builds on the one before.
+## Step 3: concurrency
+
+| # | Note | Exercise test | What you fix |
+|---|------|---------------|--------------|
+| 6 | [Virtual threads](06-virtual-threads.md) (and pinning) | `E06VirtualThreadsTest` | Pool starvation in the quote aggregator |
+| 7 | [Structured concurrency](07-structured-concurrency.md) (preview) | `E07StructuredConcurrencyTest` | Losing venue calls that keep running, and "first" meaning first failure |
+| 8 | [Scoped values](08-scoped-values.md) | `E08ScopedValuesTest` | A trader's context leaking into the next request |
+
+Do them in order: each builds on the one before, and step 3 assumes step 2 is done.
 
 ## Coming next
 
 | Step | Topic |
 |------|-------|
-| 3 | Concurrency: virtual threads, structured concurrency, scoped values, pinning |
 | 4 | Performance: JMH, virtual vs platform threads, allocation, generational ZGC, compact object headers |
