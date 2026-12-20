@@ -6,6 +6,7 @@ import com.modernjava.trading.domain.Trade;
 import com.modernjava.trading.events.OrderAccepted;
 import com.modernjava.trading.events.OrderCancelled;
 import com.modernjava.trading.events.OrderEvent;
+import com.modernjava.trading.events.OrderExpired;
 import com.modernjava.trading.events.OrderRejected;
 import com.modernjava.trading.events.TradeExecuted;
 import org.junit.jupiter.api.Nested;
@@ -129,6 +130,28 @@ class OrderBookTest {
             book.submit(buy("B1", 100, 10));
             book.submit(sell("S1", 100, 10));
 
+            assertThat(book.cancel("B1")).isEqualTo(new OrderRejected("B1", "unknown order"));
+        }
+    }
+
+    @Nested
+    class EndOfDay {
+
+        @Test
+        void expiresEveryRestingOrderAndEmptiesTheBook() {
+            book.submit(buy("B1", 100, 10));
+            book.submit(buy("B2", 101, 5));
+            book.submit(sell("S1", 105, 3));
+            book.submit(buy("B3", 105, 1));
+
+            List<OrderEvent> events = book.endOfDay();
+
+            assertThat(events).containsExactly(
+                    new OrderExpired("B2", 5),
+                    new OrderExpired("B1", 10),
+                    new OrderExpired("S1", 2));
+            assertThat(book.bestBid()).isNull();
+            assertThat(book.bestAsk()).isNull();
             assertThat(book.cancel("B1")).isEqualTo(new OrderRejected("B1", "unknown order"));
         }
     }

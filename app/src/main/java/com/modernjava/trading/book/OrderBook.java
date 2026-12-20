@@ -6,6 +6,7 @@ import com.modernjava.trading.domain.Trade;
 import com.modernjava.trading.events.OrderAccepted;
 import com.modernjava.trading.events.OrderCancelled;
 import com.modernjava.trading.events.OrderEvent;
+import com.modernjava.trading.events.OrderExpired;
 import com.modernjava.trading.events.OrderRejected;
 import com.modernjava.trading.events.TradeExecuted;
 
@@ -81,6 +82,24 @@ public final class OrderBook {
             side.remove(resting.order.getPriceTicks());
         }
         return new OrderCancelled(orderId, resting.remaining);
+    }
+
+    /**
+     * Expires every resting order at the end of the trading day, bids first, each side
+     * in price-time priority. The book is empty afterwards.
+     */
+    public List<OrderEvent> endOfDay() {
+        List<OrderEvent> events = new ArrayList<>();
+        for (NavigableMap<Long, Deque<RestingOrder>> side : List.of(bids, asks)) {
+            for (Deque<RestingOrder> level : side.values()) {
+                for (RestingOrder resting : level) {
+                    events.add(new OrderExpired(resting.order.getOrderId(), resting.remaining));
+                }
+            }
+            side.clear();
+        }
+        ordersById.clear();
+        return events;
     }
 
     /** Best (highest) bid price, or {@code null} if there are no bids. */

@@ -59,13 +59,12 @@ public final class Trade {
                 && priceTicks == other.priceTicks
                 && quantity == other.quantity
                 && symbol.equals(other.symbol)
-                && buyOrderId.equals(other.buyOrderId)
-                && sellOrderId.equals(other.sellOrderId);
+                && buyOrderId.equals(other.buyOrderId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(tradeId, symbol, buyOrderId, sellOrderId, priceTicks, quantity);
+        return Objects.hash(tradeId, symbol, buyOrderId, priceTicks, quantity);
     }
 
     @Override

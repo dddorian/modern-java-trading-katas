@@ -30,4 +30,11 @@ public final class TradeReportFormatter {
         json.append("}\n");
         return json.toString();
     }
+
+    /**
+     * The end-of-day email sent to a trader. See the exercise 5 tests for the format.
+     */
+    public String toEmail(String reportDate, String traderName, List<Trade> trades) {
+        throw new UnsupportedOperationException("Exercise 5: not written yet");
+    }
 }
