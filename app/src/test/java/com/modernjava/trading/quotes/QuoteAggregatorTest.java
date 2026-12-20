@@ -94,6 +94,15 @@ class QuoteAggregatorTest {
     }
 
     @Test
+    void firmQuoteComesFromTheFastestVenue() throws Exception {
+        QuoteAggregator aggregator = aggregatorFor(
+                SimulatedVenue.quoting("LSE", 100, 104, 500, Duration.ofMillis(200)),
+                SimulatedVenue.quoting("CHIX", 101, 105, 300, FAST));
+
+        assertThat(aggregator.firmQuote("VOD.L").getVenue()).isEqualTo("CHIX");
+    }
+
+    @Test
     void failsWhenNoVenueAnswers() {
         QuoteAggregator aggregator = aggregatorFor(
                 SimulatedVenue.failing("LSE", FAST),

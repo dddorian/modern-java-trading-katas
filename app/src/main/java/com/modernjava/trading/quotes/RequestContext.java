@@ -1,6 +1,7 @@
 package com.modernjava.trading.quotes;
 
 import java.util.Objects;
+import java.util.concurrent.Callable;
 
 /**
  * Who asked for the current piece of work, carried implicitly through the call stack.
@@ -26,6 +27,24 @@ public final class RequestContext {
 
     public String getCorrelationId() {
         return correlationId;
+    }
+
+    /**
+     * Runs {@code work} with {@code context} as the current request context, then puts
+     * back whatever was there before.
+     */
+    public static <T> T callAs(RequestContext context, Callable<T> work) throws Exception {
+        RequestContext previous = CURRENT.get();
+        CURRENT.set(context);
+        try {
+            return work.call();
+        } finally {
+            if (previous == null) {
+                CURRENT.remove();
+            } else {
+                CURRENT.set(previous);
+            }
+        }
     }
 
     public static void set(RequestContext context) {
