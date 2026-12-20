@@ -68,5 +68,6 @@ The `solutions` branch has one commit per exercise. Try first, then compare:
 ```sh
 git fetch origin solutions
 git diff main origin/solutions -- app/src/main   # everything
-git show origin/solutions~4                      # solution 1 only (see git log for the others)
+git log --oneline origin/solutions               # find the "Solution N" commit
+git show <commit>                                # one solution on its own
 ```
