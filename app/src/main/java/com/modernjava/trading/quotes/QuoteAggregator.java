@@ -31,14 +31,15 @@ public final class QuoteAggregator implements AutoCloseable {
         return new QuoteAggregator(venues, timeout, audit);
     }
 
-    /** Must be called with a {@link RequestContext} set on the calling thread. */
+    /**
+     * Must be called inside {@link RequestContext#callAs}. Forked venue calls inherit
+     * the context automatically.
+     */
     public AggregatedQuote aggregate(String symbol) throws NoQuotesException, InterruptedException {
-        RequestContext context = RequestContext.current();
-
         List<Subtask<Quote>> calls = new ArrayList<>();
         try (var scope = StructuredTaskScope.open(Joiner.<Quote>awaitAll(), cf -> cf.withTimeout(timeout))) {
             for (VenueClient venue : venues) {
-                calls.add(scope.fork(() -> callVenue(context, venue, symbol, "OK")));
+                calls.add(scope.fork(() -> callVenue(venue, symbol, "OK")));
             }
             try {
                 scope.join();
@@ -65,12 +66,10 @@ public final class QuoteAggregator implements AutoCloseable {
      * this method returns.
      */
     public Quote firmQuote(String symbol) throws NoQuotesException, InterruptedException {
-        RequestContext context = RequestContext.current();
-
         try (var scope = StructuredTaskScope.open(Joiner.<Quote>anySuccessfulResultOrThrow(),
                 cf -> cf.withTimeout(timeout))) {
             for (VenueClient venue : venues) {
-                scope.fork(() -> callVenue(context, venue, symbol, "FIRM"));
+                scope.fork(() -> callVenue(venue, symbol, "FIRM"));
             }
             return scope.join();
         } catch (StructuredTaskScope.FailedException e) {
@@ -85,9 +84,8 @@ public final class QuoteAggregator implements AutoCloseable {
     public void close() {
     }
 
-    private Quote callVenue(RequestContext context, VenueClient venue, String symbol, String outcome)
+    private Quote callVenue(VenueClient venue, String symbol, String outcome)
             throws VenueException, InterruptedException {
-        RequestContext.set(context);
         try {
             Quote quote = venue.fetchQuote(symbol);
             audit.record(venue.name(), outcome);
@@ -95,8 +93,6 @@ public final class QuoteAggregator implements AutoCloseable {
         } catch (VenueException e) {
             audit.record(venue.name(), "FAILED");
             throw e;
-        } finally {
-            RequestContext.clear();
         }
     }
 

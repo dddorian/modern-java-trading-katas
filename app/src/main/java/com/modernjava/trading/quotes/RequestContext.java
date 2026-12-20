@@ -1,17 +1,17 @@
 package com.modernjava.trading.quotes;
 
 import java.util.Objects;
-import java.util.concurrent.Callable;
 
 /**
  * Who asked for the current piece of work, carried implicitly through the call stack.
  *
- * <p>Java 11 style: a mutable ThreadLocal. Callers must remember to clear it, and it
- * does not follow work handed to another thread unless copied across by hand.
+ * <p>Held in a {@link ScopedValue}: it is bound for exactly the duration of
+ * {@link #callAs}, can't be changed or leaked afterwards, and is inherited by
+ * subtasks forked in a {@link java.util.concurrent.StructuredTaskScope}.
  */
 public final class RequestContext {
 
-    private static final ThreadLocal<RequestContext> CURRENT = new ThreadLocal<>();
+    private static final ScopedValue<RequestContext> CURRENT = ScopedValue.newInstance();
 
     private final String traderId;
     private final String correlationId;
@@ -29,41 +29,17 @@ public final class RequestContext {
         return correlationId;
     }
 
-    /**
-     * Runs {@code work} with {@code context} as the current request context, then puts
-     * back whatever was there before.
-     */
-    public static <T> T callAs(RequestContext context, Callable<T> work) throws Exception {
-        RequestContext previous = CURRENT.get();
-        CURRENT.set(context);
-        try {
-            return work.call();
-        } finally {
-            if (previous == null) {
-                CURRENT.remove();
-            } else {
-                CURRENT.set(previous);
-            }
-        }
-    }
-
-    public static void set(RequestContext context) {
-        CURRENT.set(context);
-    }
-
-    public static void clear() {
-        CURRENT.remove();
+    /** Runs {@code work} with {@code context} bound as the current request context. */
+    public static <T, X extends Throwable> T callAs(RequestContext context, ScopedValue.CallableOp<T, X> work) throws X {
+        return ScopedValue.where(CURRENT, context).call(work);
     }
 
     public static RequestContext current() {
-        RequestContext context = CURRENT.get();
-        if (context == null) {
-            throw new IllegalStateException("No request context on thread " + Thread.currentThread().getName());
-        }
-        return context;
+        return CURRENT.orElseThrow(() ->
+                new IllegalStateException("No request context on thread " + Thread.currentThread().getName()));
     }
 
     public static boolean isSet() {
-        return CURRENT.get() != null;
+        return CURRENT.isBound();
     }
 }

@@ -16,9 +16,15 @@ public final class TradingDesk {
     }
 
     public AggregatedQuote requestQuote(String traderId, String symbol) throws NoQuotesException, InterruptedException {
-        RequestContext.set(new RequestContext(traderId, "req-" + nextRequest.getAndIncrement()));
-        AggregatedQuote quote = aggregator.aggregate(symbol);
-        RequestContext.clear();
-        return quote;
+        RequestContext context = new RequestContext(traderId, "req-" + nextRequest.getAndIncrement());
+        try {
+            return RequestContext.callAs(context, () -> aggregator.aggregate(symbol));
+        } catch (NoQuotesException | InterruptedException | RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            // CallableOp has one exception type parameter, so javac widens two checked
+            // exceptions to Exception. aggregate throws nothing else.
+            throw new IllegalStateException(e);
+        }
     }
 }

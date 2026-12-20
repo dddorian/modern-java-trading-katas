@@ -27,8 +27,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e08}.
  */
-@Tag("exercise")
-@Tag("e08")
 @DisplayName("Exercise 8: scoped values")
 class E08ScopedValuesTest {
 
