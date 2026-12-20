@@ -30,7 +30,7 @@ app/src/main/java/com/modernjava/trading
 ## Requirements
 
 - JDK 25 (any distribution, e.g. Temurin 25)
-- Nothing else: the Maven wrapper downloads Maven 3.9.11
+- Nothing else: the Maven wrapper downloads Maven 3.9.16
 
 ## Build
 
