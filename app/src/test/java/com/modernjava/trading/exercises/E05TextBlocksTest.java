@@ -15,8 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e05}.
  */
-@Tag("exercise")
-@Tag("e05")
 @DisplayName("Exercise 5: text blocks")
 class E05TextBlocksTest {
 
