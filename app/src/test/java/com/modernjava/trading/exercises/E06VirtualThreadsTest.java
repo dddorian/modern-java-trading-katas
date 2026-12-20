@@ -7,6 +7,7 @@ import com.modernjava.trading.quotes.QuoteAggregator;
 import com.modernjava.trading.quotes.RequestContext;
 import com.modernjava.trading.quotes.SimulatedVenue;
 import com.modernjava.trading.quotes.VenueClient;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,8 @@ class E06VirtualThreadsTest {
         try (QuoteAggregator aggregator = QuoteAggregator.create(venues, Duration.ofSeconds(1), new AuditTrail())) {
             AggregatedQuote quote = RequestContext.callAs(CONTEXT, () -> aggregator.aggregate("VOD.L"));
 
-            assertThat(quote.getRespondedVenues()).hasSize(1_000);
+            // extracting(...) reads a getter or a record component, so this works before and after exercise 1
+            assertThat(quote).extracting("respondedVenues").asInstanceOf(InstanceOfAssertFactories.LIST).hasSize(1_000);
         }
     }
 

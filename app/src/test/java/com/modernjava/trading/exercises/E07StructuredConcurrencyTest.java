@@ -65,7 +65,8 @@ class E07StructuredConcurrencyTest {
                 SimulatedVenue.quoting("LSE", 100, 104, 500, Duration.ofMillis(100)));
 
         try (QuoteAggregator aggregator = QuoteAggregator.create(venues, TIMEOUT, new AuditTrail())) {
-            assertThat(firmQuote(aggregator).getVenue()).isEqualTo("LSE");
+            // extracting(...) reads a getter or a record component, so this works before and after exercise 1
+            assertThat(firmQuote(aggregator)).extracting("venue").isEqualTo("LSE");
         }
     }
 
