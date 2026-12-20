@@ -44,10 +44,29 @@ On Windows use `mvnw.cmd`.
 
 ## How the exercises work
 
-1. Read the note in `docs/` for the exercise.
-2. Run its examples and read their tests.
-3. Check out the exercise branch, run `./mvnw -pl app test` and watch it fail.
-4. Fix it using the feature from the note, without weakening any test.
-5. Open a pull request for review.
+Exercise tests live in `app/src/test/java/com/modernjava/trading/exercises`. They are
+tagged `exercise`, so the normal build (and CI) skips them until you have solved them.
 
-Reference solutions live on a separate branch, so try first.
+1. Read the note for the exercise in [`docs/`](docs/README.md), and run its examples.
+2. Create a branch, for example `git switch -c e01-records`.
+3. Run the exercise and watch it fail:
+   ```sh
+   ./mvnw -pl app test -Pexercises -Dgroups=e01
+   ```
+4. Fix the app using the feature from the note. Don't weaken or delete any test.
+   Changing call sites in the baseline tests is expected, for example `getOrderId()`
+   becoming `orderId()`.
+5. When it passes, delete the two `@Tag` lines from the exercise class so it joins the
+   normal build, run `./mvnw verify`, and open a pull request for review.
+
+Run every exercise at once with `./mvnw -pl app test -Pexercises -Dgroups=exercise`.
+
+## Solutions
+
+The `solutions` branch has one commit per exercise. Try first, then compare:
+
+```sh
+git fetch origin solutions
+git diff main origin/solutions -- app/src/main   # everything
+git show origin/solutions~4                      # solution 1 only (see git log for the others)
+```
