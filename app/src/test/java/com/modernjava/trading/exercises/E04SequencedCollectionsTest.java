@@ -16,8 +16,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e04}.
  */
-@Tag("exercise")
-@Tag("e04")
 @DisplayName("Exercise 4: sequenced collections")
 class E04SequencedCollectionsTest {
 

@@ -11,13 +11,15 @@ import java.util.Optional;
  * The most recent trades, oldest first, up to a fixed capacity. Feeds the
  * "time and sales" panel on the trading screen.
  *
- * <p>Java 11 style: index arithmetic on an ArrayList, and copies made to show the
- * trades newest first.
+ * <p>Uses the {@link java.util.SequencedCollection} methods, so each end of the
+ * list is named rather than computed from an index.
  */
 public final class TradeTape {
 
     private final int capacity;
     private final List<Trade> trades = new ArrayList<>();
+    private final List<Trade> oldestFirst = Collections.unmodifiableList(trades);
+    private final List<Trade> newestFirst = Collections.unmodifiableList(trades.reversed());
 
     public TradeTape(int capacity) {
         if (capacity <= 0) {
@@ -27,30 +29,28 @@ public final class TradeTape {
     }
 
     public void add(Trade trade) {
-        trades.add(trade);
+        trades.addLast(trade);
         if (trades.size() > capacity) {
-            trades.remove(trades.size() - 1);
+            trades.removeFirst();
         }
     }
 
     public Optional<Trade> latest() {
-        return trades.isEmpty() ? Optional.empty() : Optional.of(trades.get(trades.size() - 1));
+        return trades.isEmpty() ? Optional.empty() : Optional.of(trades.getLast());
     }
 
     public Optional<Trade> oldest() {
-        return trades.isEmpty() ? Optional.empty() : Optional.of(trades.get(0));
+        return trades.isEmpty() ? Optional.empty() : Optional.of(trades.getFirst());
     }
 
-    /** Trades oldest first. */
+    /** Trades oldest first: a read-only live view. */
     public List<Trade> oldestFirst() {
-        return Collections.unmodifiableList(trades);
+        return oldestFirst;
     }
 
-    /** Trades newest first, as shown on screen. */
+    /** Trades newest first, as shown on screen: a read-only live view. */
     public List<Trade> newestFirst() {
-        List<Trade> copy = new ArrayList<>(trades);
-        Collections.reverse(copy);
-        return Collections.unmodifiableList(copy);
+        return newestFirst;
     }
 
     public int size() {
