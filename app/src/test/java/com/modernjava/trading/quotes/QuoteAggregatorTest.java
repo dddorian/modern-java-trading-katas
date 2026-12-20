@@ -99,7 +99,7 @@ class QuoteAggregatorTest {
                 SimulatedVenue.quoting("LSE", 100, 104, 500, Duration.ofMillis(200)),
                 SimulatedVenue.quoting("CHIX", 101, 105, 300, FAST));
 
-        assertThat(aggregator.firmQuote("VOD.L").getVenue()).isEqualTo("CHIX");
+        assertThat(aggregator.firmQuote("VOD.L").venue()).isEqualTo("CHIX");
     }
 
     @Test
