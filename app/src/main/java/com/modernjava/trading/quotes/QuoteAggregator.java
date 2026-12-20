@@ -44,12 +44,12 @@ public final class QuoteAggregator implements AutoCloseable {
     }
 
     /**
-     * The production setup: a pool with one thread per CPU core, owned by the
-     * aggregator and shut down by {@link #close()}.
+     * The production setup: a new virtual thread for every venue call. Venue calls spend
+     * nearly all their time waiting on the network, so there is no reason to cap them at
+     * the number of CPU cores.
      */
     public static QuoteAggregator create(List<VenueClient> venues, Duration timeout, AuditTrail audit) {
-        ExecutorService pool = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-        return new QuoteAggregator(venues, pool, true, timeout, audit);
+        return new QuoteAggregator(venues, Executors.newVirtualThreadPerTaskExecutor(), true, timeout, audit);
     }
 
     /** Must be called with a {@link RequestContext} set on the calling thread. */

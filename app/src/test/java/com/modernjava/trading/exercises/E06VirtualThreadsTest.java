@@ -25,8 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e06}.
  */
-@Tag("exercise")
-@Tag("e06")
 @DisplayName("Exercise 6: virtual threads")
 class E06VirtualThreadsTest {
 
