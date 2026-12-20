@@ -52,7 +52,7 @@ public final class OrderBook {
     public List<OrderEvent> submit(Order order) {
         String rejection = validate(order);
         if (rejection != null) {
-            return Collections.singletonList(new OrderRejected(order.getOrderId(), rejection));
+            return Collections.singletonList(new OrderRejected(order.orderId(), rejection));
         }
 
         List<OrderEvent> events = new ArrayList<>();
@@ -61,10 +61,10 @@ public final class OrderBook {
         long remaining = match(order, events);
         if (remaining > 0) {
             RestingOrder resting = new RestingOrder(order, remaining);
-            sideOf(order.getSide())
-                    .computeIfAbsent(order.getPriceTicks(), price -> new ArrayDeque<>())
+            sideOf(order.side())
+                    .computeIfAbsent(order.priceTicks(), price -> new ArrayDeque<>())
                     .addLast(resting);
-            ordersById.put(order.getOrderId(), resting);
+            ordersById.put(order.orderId(), resting);
         }
         return events;
     }
@@ -75,11 +75,11 @@ public final class OrderBook {
         if (resting == null) {
             return new OrderRejected(orderId, "unknown order");
         }
-        NavigableMap<Long, Deque<RestingOrder>> side = sideOf(resting.order.getSide());
-        Deque<RestingOrder> level = side.get(resting.order.getPriceTicks());
+        NavigableMap<Long, Deque<RestingOrder>> side = sideOf(resting.order.side());
+        Deque<RestingOrder> level = side.get(resting.order.priceTicks());
         level.remove(resting);
         if (level.isEmpty()) {
-            side.remove(resting.order.getPriceTicks());
+            side.remove(resting.order.priceTicks());
         }
         return new OrderCancelled(orderId, resting.remaining);
     }
@@ -93,7 +93,7 @@ public final class OrderBook {
         for (NavigableMap<Long, Deque<RestingOrder>> side : List.of(bids, asks)) {
             for (Deque<RestingOrder> level : side.values()) {
                 for (RestingOrder resting : level) {
-                    events.add(new OrderExpired(resting.order.getOrderId(), resting.remaining));
+                    events.add(new OrderExpired(resting.order.orderId(), resting.remaining));
                 }
             }
             side.clear();
@@ -126,24 +126,24 @@ public final class OrderBook {
     }
 
     private String validate(Order order) {
-        if (!symbol.equals(order.getSymbol())) {
-            return "wrong symbol: " + order.getSymbol();
+        if (!symbol.equals(order.symbol())) {
+            return "wrong symbol: " + order.symbol();
         }
-        if (order.getQuantity() <= 0) {
+        if (order.quantity() <= 0) {
             return "quantity must be positive";
         }
-        if (order.getPriceTicks() <= 0) {
+        if (order.priceTicks() <= 0) {
             return "price must be positive";
         }
-        if (ordersById.containsKey(order.getOrderId())) {
+        if (ordersById.containsKey(order.orderId())) {
             return "duplicate order id";
         }
         return null;
     }
 
     private long match(Order incoming, List<OrderEvent> events) {
-        NavigableMap<Long, Deque<RestingOrder>> opposite = sideOf(incoming.getSide().opposite());
-        long remaining = incoming.getQuantity();
+        NavigableMap<Long, Deque<RestingOrder>> opposite = sideOf(incoming.side().opposite());
+        long remaining = incoming.quantity();
 
         Iterator<Map.Entry<Long, Deque<RestingOrder>>> levels = opposite.entrySet().iterator();
         while (remaining > 0 && levels.hasNext()) {
@@ -158,10 +158,10 @@ public final class OrderBook {
                 long fill = Math.min(remaining, resting.remaining);
                 remaining -= fill;
                 resting.remaining -= fill;
-                events.add(new TradeExecuted(incoming.getOrderId(), trade(incoming, resting.order, levelPrice, fill)));
+                events.add(new TradeExecuted(incoming.orderId(), trade(incoming, resting.order, levelPrice, fill)));
                 if (resting.remaining == 0) {
                     queue.pollFirst();
-                    ordersById.remove(resting.order.getOrderId());
+                    ordersById.remove(resting.order.orderId());
                 }
             }
             if (queue.isEmpty()) {
@@ -172,15 +172,15 @@ public final class OrderBook {
     }
 
     private static boolean crosses(Order incoming, long oppositePrice) {
-        return incoming.getSide() == Side.BUY
-                ? incoming.getPriceTicks() >= oppositePrice
-                : incoming.getPriceTicks() <= oppositePrice;
+        return incoming.side() == Side.BUY
+                ? incoming.priceTicks() >= oppositePrice
+                : incoming.priceTicks() <= oppositePrice;
     }
 
     private Trade trade(Order incoming, Order resting, long priceTicks, long quantity) {
-        Order buy = incoming.getSide() == Side.BUY ? incoming : resting;
-        Order sell = incoming.getSide() == Side.BUY ? resting : incoming;
-        return new Trade(nextTradeId++, symbol, buy.getOrderId(), sell.getOrderId(), priceTicks, quantity);
+        Order buy = incoming.side() == Side.BUY ? incoming : resting;
+        Order sell = incoming.side() == Side.BUY ? resting : incoming;
+        return new Trade(nextTradeId++, symbol, buy.orderId(), sell.orderId(), priceTicks, quantity);
     }
 
     private NavigableMap<Long, Deque<RestingOrder>> sideOf(Side side) {

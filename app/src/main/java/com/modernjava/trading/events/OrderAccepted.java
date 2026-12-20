@@ -10,7 +10,7 @@ public final class OrderAccepted extends OrderEvent {
     private final Order order;
 
     public OrderAccepted(Order order) {
-        super(order.getOrderId());
+        super(order.orderId());
         this.order = order;
     }
 

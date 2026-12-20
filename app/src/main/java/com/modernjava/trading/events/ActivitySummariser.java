@@ -21,8 +21,8 @@ public final class ActivitySummariser {
                 rejected++;
             } else if (event instanceof TradeExecuted) {
                 Trade trade = ((TradeExecuted) event).getTrade();
-                tradedQuantity += trade.getQuantity();
-                tradedNotional += trade.getPriceTicks() * trade.getQuantity();
+                tradedQuantity += trade.quantity();
+                tradedNotional += trade.priceTicks() * trade.quantity();
             } else if (event instanceof OrderCancelled) {
                 OrderCancelled cancelled = (OrderCancelled) event;
                 removedQuantity += cancelled.getCancelledQuantity();

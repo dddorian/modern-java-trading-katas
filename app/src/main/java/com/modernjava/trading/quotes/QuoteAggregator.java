@@ -75,15 +75,15 @@ public final class QuoteAggregator {
         Quote bestAsk = quotes.get(0);
         List<String> responded = new ArrayList<>();
         for (Quote quote : quotes) {
-            responded.add(quote.getVenue());
-            if (quote.getBidTicks() > bestBid.getBidTicks()) {
+            responded.add(quote.venue());
+            if (quote.bidTicks() > bestBid.bidTicks()) {
                 bestBid = quote;
             }
-            if (quote.getAskTicks() < bestAsk.getAskTicks()) {
+            if (quote.askTicks() < bestAsk.askTicks()) {
                 bestAsk = quote;
             }
         }
-        return new AggregatedQuote(symbol, bestBid.getBidTicks(), bestBid.getVenue(),
-                bestAsk.getAskTicks(), bestAsk.getVenue(), responded);
+        return new AggregatedQuote(symbol, bestBid.bidTicks(), bestBid.venue(),
+                bestAsk.askTicks(), bestAsk.venue(), responded);
     }
 }

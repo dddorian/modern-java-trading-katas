@@ -14,16 +14,16 @@ public final class EventDescriber {
     public String describe(OrderEvent event) {
         if (event instanceof OrderAccepted) {
             Order order = ((OrderAccepted) event).getOrder();
-            return "ACCEPTED " + order.getOrderId() + " " + order.getSide() + " "
-                    + order.getQuantity() + " " + order.getSymbol() + " @ " + order.getPriceTicks();
+            return "ACCEPTED " + order.orderId() + " " + order.side() + " "
+                    + order.quantity() + " " + order.symbol() + " @ " + order.priceTicks();
         } else if (event instanceof OrderRejected) {
             OrderRejected rejected = (OrderRejected) event;
             return "REJECTED " + rejected.getOrderId() + ": " + rejected.getReason();
         } else if (event instanceof TradeExecuted) {
             Trade trade = ((TradeExecuted) event).getTrade();
-            return "TRADE #" + trade.getTradeId() + " " + trade.getQuantity() + " " + trade.getSymbol()
-                    + " @ " + trade.getPriceTicks() + " (buy " + trade.getBuyOrderId()
-                    + ", sell " + trade.getSellOrderId() + ")";
+            return "TRADE #" + trade.tradeId() + " " + trade.quantity() + " " + trade.symbol()
+                    + " @ " + trade.priceTicks() + " (buy " + trade.buyOrderId()
+                    + ", sell " + trade.sellOrderId() + ")";
         } else if (event instanceof OrderCancelled) {
             OrderCancelled cancelled = (OrderCancelled) event;
             return "CANCELLED " + cancelled.getOrderId() + " (" + cancelled.getCancelledQuantity() + " left)";

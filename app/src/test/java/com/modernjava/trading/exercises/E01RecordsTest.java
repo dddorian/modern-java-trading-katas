@@ -24,8 +24,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e01}. When every test
  * passes, delete the two {@code @Tag} lines so the tests join the normal build.
  */
-@Tag("exercise")
-@Tag("e01")
 @DisplayName("Exercise 1: records")
 class E01RecordsTest {
 
