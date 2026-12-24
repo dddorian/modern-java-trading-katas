@@ -143,9 +143,13 @@ throw new IllegalArgumentException("Unknown payment: " + payment);   // found at
 ## Performance notes
 
 Pattern switches compile to an `invokedynamic` call (`SwitchBootstraps.typeSwitch`) that
-tests the cases in order. For a handful of cases this is as fast as an `instanceof` chain.
-On a hot path, such as a matching engine's event loop, it is no slower than what it
-replaces. Measure before reaching for a visitor.
+tests the cases in order. Don't assume it is free, and don't assume it is slow: **measure**.
+A quick run of `DispatchBenchmark` (step 4) on JDK 25 gave about 0.6 ns per event for all
+three styles when only one event type occurs. With four types mixed, it gave roughly 1.5 ns
+for an `instanceof` chain, 3 ns for the pattern switch and 9 ns for a megamorphic virtual
+call. On a hot path such as a matching engine's event loop, a few nanoseconds can matter,
+and note 12 shows how to measure them properly. Everywhere else, take the compile-time
+safety.
 
 ## The exercise: E02
 
