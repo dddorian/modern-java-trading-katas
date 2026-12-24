@@ -1,71 +1,52 @@
 package com.modernjava.trading.common;
 
-import com.modernjava.trading.quotes.Quote;
-
 import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * The result of a venue call that may fail, as a value instead of an exception.
+ * The result of an operation that may fail, as a value instead of an exception.
+ * Works for any value type: quotes, fills, cancels.
  *
- * <p>Java 11 style: one class with a nullable value, a nullable error and a flag, and
- * it only works for {@link Quote}. Fills and cancels need the same thing.
+ * @param <T> the type of a successful value
  */
-public final class Outcome {
+public sealed interface Outcome<T> permits Outcome.Success, Outcome.Failure {
 
-    private final Quote value;
-    private final String error;
-
-    private Outcome(Quote value, String error) {
-        this.value = value;
-        this.error = error;
-    }
-
-    public static Outcome success(Quote value) {
-        return new Outcome(Objects.requireNonNull(value, "value"), null);
-    }
-
-    public static Outcome failure(String error) {
-        return new Outcome(null, Objects.requireNonNull(error, "error"));
-    }
-
-    public boolean isSuccess() {
-        return error == null;
-    }
-
-    public Quote getValue() {
-        return value;
-    }
-
-    public String getError() {
-        return error;
-    }
-
-    /** Transforms the value of a success. A failure stays as it is. */
-    public Outcome map(Function<Quote, Quote> mapper) {
-        return success(mapper.apply(value));
-    }
-
-    public Quote orElse(Quote fallback) {
-        return isSuccess() ? value : fallback;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Outcome)) {
-            return false;
+    record Success<T>(T value) implements Outcome<T> {
+        public Success {
+            Objects.requireNonNull(value, "value");
         }
-        Outcome other = (Outcome) o;
-        return Objects.equals(value, other.value) && Objects.equals(error, other.error);
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(value, error);
+    record Failure<T>(String error) implements Outcome<T> {
+        public Failure {
+            Objects.requireNonNull(error, "error");
+        }
     }
 
-    @Override
-    public String toString() {
-        return isSuccess() ? "Success[" + value + "]" : "Failure[" + error + "]";
+    static <T> Outcome<T> success(T value) {
+        return new Success<>(value);
+    }
+
+    static <T> Outcome<T> failure(String error) {
+        return new Failure<>(error);
+    }
+
+    default boolean isSuccess() {
+        return this instanceof Success<T>;
+    }
+
+    /** Transforms the value of a success. A failure is passed on, and the mapper is not called. */
+    default <U> Outcome<U> map(Function<? super T, ? extends U> mapper) {
+        return switch (this) {
+            case Success<T>(T value) -> success(mapper.apply(value));
+            case Failure<T>(String error) -> failure(error);
+        };
+    }
+
+    default T orElse(T fallback) {
+        return switch (this) {
+            case Success<T>(T value) -> value;
+            case Failure<T> _ -> fallback;
+        };
     }
 }

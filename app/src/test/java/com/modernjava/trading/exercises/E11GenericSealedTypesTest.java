@@ -18,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e11}.
  */
-@Tag("exercise")
-@Tag("e11")
 @DisplayName("Exercise 11: generic sealed types")
 class E11GenericSealedTypesTest {
 
