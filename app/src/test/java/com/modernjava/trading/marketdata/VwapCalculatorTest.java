@@ -17,9 +17,9 @@ class VwapCalculatorTest {
     @Test
     void weightsPricesByQuantity() {
         vwap.onTrade(100, 30);
-        vwap.onTrade(110, 10);
+        vwap.onTrade(120, 10);
 
-        assertThat(vwap.vwap()).isEqualTo(102.0);
+        assertThat(vwap.vwap()).isEqualTo(105.0);
         assertThat(vwap.volume()).isEqualTo(40);
     }
 
