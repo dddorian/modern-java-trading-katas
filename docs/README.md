@@ -26,10 +26,30 @@ it and see what happens:
 | 7 | [Structured concurrency](07-structured-concurrency.md) (preview) | `E07StructuredConcurrencyTest` | Losing venue calls that keep running, and "first" meaning first failure |
 | 8 | [Scoped values](08-scoped-values.md) | `E08ScopedValuesTest` | A trader's context leaking into the next request |
 
-Do them in order: each builds on the one before, and step 3 assumes step 2 is done.
+## Generics
 
-## Coming next
+| # | Note | Exercise test | What you fix |
+|---|------|---------------|--------------|
+| 9 | [Generics fundamentals](09-generics-fundamentals.md) | `E09GenericTypesTest` | A raw-typed cache and an `Integer`/`Long` `ClassCastException` |
+| 10 | [Wildcards, variance and type tokens](10-wildcards-and-type-tokens.md) | `E10TypeTokensAndWildcardsTest` | An event bus that misses subtypes and rejects valid listeners |
+| 11 | [Generics with records, sealed types and patterns](11-generics-records-and-patterns.md) | `E11GenericSealedTypesTest` | A Quote-only `Outcome` whose `map` ignores failures |
 
-| Step | Topic |
-|------|-------|
-| 4 | Performance: JMH, virtual vs platform threads, allocation, generational ZGC, compact object headers |
+## Step 4: performance
+
+| # | Note | Exercise test | What you fix |
+|---|------|---------------|--------------|
+| 12 | [Measuring performance: JMH, latency and percentiles](12-measuring-performance.md) | `E13LatencyHistogramTest` | A latency recorder that boxes, grows forever and crashes on p100 |
+| 13 | [Memory, allocation and garbage collection](13-memory-and-gc.md) | `E12AllocationFreeTest` | A VWAP that allocates per trade, walks history and truncates |
+
+The JMH benchmarks for step 4 are in [`benchmarks/`](../benchmarks/src/main/java/com/modernjava/benchmarks).
+Build and run them with:
+
+```sh
+./mvnw -pl benchmarks package -DskipTests
+java --enable-preview -jar benchmarks/target/benchmarks.jar -prof gc
+```
+
+## Order
+
+Do the steps in order. Inside a step, each exercise builds on the one before. Exercise 11
+assumes exercises 1, 2 and 9. Exercises 12 and 13 are independent of the rest.
