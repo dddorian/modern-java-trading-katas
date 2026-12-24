@@ -15,8 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e12}.
  */
-@Tag("exercise")
-@Tag("e12")
 @DisplayName("Exercise 12: allocation-free VWAP")
 class E12AllocationFreeTest {
 
