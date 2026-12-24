@@ -25,8 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e10}.
  */
-@Tag("exercise")
-@Tag("e10")
 @DisplayName("Exercise 10: type tokens and wildcards")
 class E10TypeTokensAndWildcardsTest {
 
