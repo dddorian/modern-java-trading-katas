@@ -13,8 +13,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e13}.
  */
-@Tag("exercise")
-@Tag("e13")
 @DisplayName("Exercise 13: latency histogram")
 class E13LatencyHistogramTest {
 
