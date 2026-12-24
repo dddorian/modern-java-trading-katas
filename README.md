@@ -55,6 +55,8 @@ On Windows use `mvnw.cmd`.
 Exercise tests live in `app/src/test/java/com/modernjava/trading/exercises`. They are
 tagged `exercise`, so the normal build (and CI) skips them until you have solved them.
 
+Coming from JUnit 5? Read [JUnit 6 for JUnit 5 users](docs/00-junit-6.md) first.
+
 1. Read the note for the exercise in [`docs/`](docs/README.md), and run its examples.
 2. Create a branch, for example `git switch -c e01-records`.
 3. Run the exercise and watch it fail:
