@@ -2,25 +2,31 @@ package com.modernjava.trading.marketdata;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.BinaryOperator;
 
 /**
- * The latest value seen for each key.
+ * The latest value seen for each key. The type parameters let the compiler check
+ * every put and get, so callers never cast.
  *
- * <p>Written pre-generics style with raw types: it holds any key and any value, and
- * every caller casts on the way out, hoping the value is the type it expects.
+ * @param <K> the key type, such as a symbol
+ * @param <V> the value type
  */
-@SuppressWarnings({"rawtypes", "unchecked"})
-public final class LastValueCache {
+public final class LastValueCache<K, V> {
 
-    private final Map values = new HashMap();
+    private final Map<K, V> values = new HashMap<>();
 
-    public void put(Object key, Object value) {
+    public void put(K key, V value) {
         values.put(key, value);
     }
 
-    /** The latest value for {@code key}, or {@code null} if there is none. */
-    public Object get(Object key) {
-        return values.get(key);
+    public Optional<V> get(K key) {
+        return Optional.ofNullable(values.get(key));
+    }
+
+    /** Combines {@code value} with the current value, or stores it if there is none. */
+    public V merge(K key, V value, BinaryOperator<V> combiner) {
+        return values.merge(key, value, combiner);
     }
 
     public int size() {

@@ -17,8 +17,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e09}.
  */
-@Tag("exercise")
-@Tag("e09")
 @DisplayName("Exercise 9: generic types")
 class E09GenericTypesTest {
 
