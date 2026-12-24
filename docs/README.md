@@ -8,6 +8,11 @@ it and see what happens:
 ./mvnw -pl examples test
 ```
 
+## Before you start
+
+[JUnit 6 for JUnit 5 users](00-junit-6.md): what changed, what was added since 5.10, and
+every JUnit and AssertJ feature the tests in this project use.
+
 ## Step 2: data modelling
 
 | # | Note | Exercise test | What you fix |
