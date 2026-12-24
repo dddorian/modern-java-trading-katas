@@ -16,16 +16,20 @@ modern feature, guided by failing tests.
 |------|------------|
 | `app/` | The trading app and its tests. Exercises live here. |
 | `examples/` | Runnable examples, with tests, for the theory notes. |
+| `benchmarks/` | JMH benchmarks for the performance step. |
 | `docs/` | One theory note per exercise. Read it before the exercise. |
 
 ```
 app/src/main/java/com/modernjava/trading
-├── domain   Order, Trade, Side
-├── events   OrderEvent hierarchy and EventDescriber
-├── book     OrderBook (matching) and PriceLevel
-├── quotes   QuoteAggregator, TradingDesk, venues, RequestContext, AuditTrail
-├── tape     TradeTape
-└── report   TradeReportFormatter
+├── domain       Order, Trade, Side
+├── events       OrderEvent hierarchy, EventDescriber, ActivitySummariser
+├── book         OrderBook (matching) and PriceLevel
+├── quotes       QuoteAggregator, TradingDesk, venues, RequestContext, AuditTrail
+├── tape         TradeTape
+├── report       TradeReportFormatter
+├── marketdata   LastValueCache, MarketDataHandler, EventBus, VwapCalculator
+├── metrics      LatencyRecorder
+└── common       Outcome
 ```
 
 ## Requirements
