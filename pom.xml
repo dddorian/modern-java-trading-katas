@@ -13,6 +13,7 @@
     <modules>
         <module>app</module>
         <module>examples</module>
+        <module>benchmarks</module>
     </modules>
 
     <properties>
@@ -20,6 +21,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
+        <jmh.version>1.37</jmh.version>
         <!-- Exercise tests are tagged "exercise" and skipped unless -Pexercises is given. -->
         <excludedTestGroups>exercise</excludedTestGroups>
     </properties>

@@ -16,16 +16,20 @@ modern feature, guided by failing tests.
 |------|------------|
 | `app/` | The trading app and its tests. Exercises live here. |
 | `examples/` | Runnable examples, with tests, for the theory notes. |
+| `benchmarks/` | JMH benchmarks for the performance step. |
 | `docs/` | One theory note per exercise. Read it before the exercise. |
 
 ```
 app/src/main/java/com/modernjava/trading
-├── domain   Order, Trade, Side
-├── events   OrderEvent hierarchy and EventDescriber
-├── book     OrderBook (matching) and PriceLevel
-├── quotes   QuoteAggregator, TradingDesk, venues, RequestContext, AuditTrail
-├── tape     TradeTape
-└── report   TradeReportFormatter
+├── domain       Order, Trade, Side
+├── events       OrderEvent hierarchy, EventDescriber, ActivitySummariser
+├── book         OrderBook (matching) and PriceLevel
+├── quotes       QuoteAggregator, TradingDesk, venues, RequestContext, AuditTrail
+├── tape         TradeTape
+├── report       TradeReportFormatter
+├── marketdata   LastValueCache, MarketDataHandler, EventBus, VwapCalculator
+├── metrics      LatencyRecorder
+└── common       Outcome
 ```
 
 ## Requirements
@@ -50,6 +54,8 @@ On Windows use `mvnw.cmd`.
 
 Exercise tests live in `app/src/test/java/com/modernjava/trading/exercises`. They are
 tagged `exercise`, so the normal build (and CI) skips them until you have solved them.
+
+Coming from JUnit 5? Read [JUnit 6 for JUnit 5 users](docs/00-junit-6.md) first.
 
 1. Read the note for the exercise in [`docs/`](docs/README.md), and run its examples.
 2. Create a branch, for example `git switch -c e01-records`.
