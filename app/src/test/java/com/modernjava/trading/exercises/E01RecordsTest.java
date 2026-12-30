@@ -7,7 +7,6 @@ import com.modernjava.trading.domain.Trade;
 import com.modernjava.trading.quotes.AggregatedQuote;
 import com.modernjava.trading.quotes.Quote;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -24,8 +23,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>Run with {@code ./mvnw -pl app test -Pexercises -Dgroups=e01}. When every test
  * passes, delete the two {@code @Tag} lines so the tests join the normal build.
  */
-@Tag("exercise")
-@Tag("e01")
 @DisplayName("Exercise 1: records")
 class E01RecordsTest {
 
