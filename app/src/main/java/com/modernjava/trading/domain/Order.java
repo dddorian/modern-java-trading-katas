@@ -3,71 +3,26 @@ package com.modernjava.trading.domain;
 import java.util.Objects;
 
 /**
- * An immutable limit order. Prices are in integer ticks to avoid floating point.
+ * An immutable limit order represented as a Java record.
  *
- * <p>Written in the Java 11 style: a final class with a constructor, getters,
- * equals, hashCode and toString, all by hand.
+ * <p>Prices are stored as integer ticks to avoid floating-point arithmetic.
+ * The record validates that its identifier, symbol and side are not {@code null};
+ * it does not constrain {@code priceTicks} or {@code quantity}.
+ *
+ * @param orderId    the unique identifier of the order
+ * @param symbol     the instrument or symbol being traded
+ * @param side       whether the order is buying or selling
+ * @param priceTicks the limit price expressed in integer ticks
+ * @param quantity   the number of units requested
  */
-public final class Order {
+public record Order(String orderId, String symbol, Side side, long priceTicks, long quantity) {
 
-    private final String orderId;
-    private final String symbol;
-    private final Side side;
-    private final long priceTicks;
-    private final long quantity;
-
-    public Order(String orderId, String symbol, Side side, long priceTicks, long quantity) {
-        this.orderId = Objects.requireNonNull(orderId, "orderId");
-        this.symbol = Objects.requireNonNull(symbol, "symbol");
-        this.side = Objects.requireNonNull(side, "side");
-        this.priceTicks = priceTicks;
-        this.quantity = quantity;
-    }
-
-    public String getOrderId() {
-        return orderId;
-    }
-
-    public String getSymbol() {
-        return symbol;
-    }
-
-    public Side getSide() {
-        return side;
-    }
-
-    public long getPriceTicks() {
-        return priceTicks;
-    }
-
-    public long getQuantity() {
-        return quantity;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
+    public Order {
+        Objects.requireNonNull(orderId, "orderId");
+        Objects.requireNonNull(symbol, "symbol");
+        Objects.requireNonNull(side, "side");
+        if (orderId.isBlank()) {
+            throw new IllegalArgumentException("orderId cannot be blank");
         }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Order other = (Order) o;
-        return priceTicks == other.priceTicks
-                && quantity == other.quantity
-                && orderId.equals(other.orderId)
-                && symbol.equals(other.symbol)
-                && side == other.side;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(orderId, symbol, side, priceTicks, quantity);
-    }
-
-    @Override
-    public String toString() {
-        return "Order{orderId=" + orderId + ", symbol=" + symbol + ", side=" + side
-                + ", priceTicks=" + priceTicks + ", quantity=" + quantity + "}";
     }
 }

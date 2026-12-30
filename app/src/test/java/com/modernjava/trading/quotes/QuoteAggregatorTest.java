@@ -46,11 +46,11 @@ class QuoteAggregatorTest {
 
         AggregatedQuote quote = aggregator.aggregate("VOD.L");
 
-        assertThat(quote.getBestBidTicks()).isEqualTo(101);
-        assertThat(quote.getBestBidVenue()).isEqualTo("CHIX");
-        assertThat(quote.getBestAskTicks()).isEqualTo(103);
-        assertThat(quote.getBestAskVenue()).isEqualTo("TRQ");
-        assertThat(quote.getRespondedVenues()).containsExactlyInAnyOrder("LSE", "CHIX", "TRQ");
+        assertThat(quote.bestBidTicks()).isEqualTo(101);
+        assertThat(quote.bestBidVenue()).isEqualTo("CHIX");
+        assertThat(quote.bestAskTicks()).isEqualTo(103);
+        assertThat(quote.bestAskVenue()).isEqualTo("TRQ");
+        assertThat(quote.respondedVenues()).containsExactlyInAnyOrder("LSE", "CHIX", "TRQ");
     }
 
     @Test
@@ -61,7 +61,7 @@ class QuoteAggregatorTest {
 
         AggregatedQuote quote = aggregator.aggregate("VOD.L");
 
-        assertThat(quote.getRespondedVenues()).containsExactly("LSE");
+        assertThat(quote.respondedVenues()).containsExactly("LSE");
         assertThat(audit.entries()).contains("req-1 trader-42 CHIX FAILED");
     }
 
@@ -75,7 +75,7 @@ class QuoteAggregatorTest {
         AggregatedQuote quote = aggregator.aggregate("VOD.L");
         Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
 
-        assertThat(quote.getRespondedVenues()).containsExactly("LSE");
+        assertThat(quote.respondedVenues()).containsExactly("LSE");
         assertThat(elapsed).isLessThan(Duration.ofSeconds(2));
         assertThat(audit.entries()).contains("req-1 trader-42 SLOW TIMEOUT");
     }
@@ -99,7 +99,7 @@ class QuoteAggregatorTest {
                 SimulatedVenue.quoting("LSE", 100, 104, 500, Duration.ofMillis(200)),
                 SimulatedVenue.quoting("CHIX", 101, 105, 300, FAST));
 
-        assertThat(aggregator.firmQuote("VOD.L").getVenue()).isEqualTo("CHIX");
+        assertThat(aggregator.firmQuote("VOD.L").venue()).isEqualTo("CHIX");
     }
 
     @Test

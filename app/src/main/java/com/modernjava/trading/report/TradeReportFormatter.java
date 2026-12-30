@@ -20,10 +20,10 @@ public final class TradeReportFormatter {
         for (int i = 0; i < trades.size(); i++) {
             Trade trade = trades.get(i);
             json.append(i == 0 ? "\n" : ",\n");
-            json.append("    {\"id\": ").append(trade.getTradeId())
-                    .append(", \"symbol\": \"").append(trade.getSymbol()).append("\"")
-                    .append(", \"price\": ").append(trade.getPriceTicks())
-                    .append(", \"quantity\": ").append(trade.getQuantity())
+            json.append("    {\"id\": ").append(trade.tradeId())
+                    .append(", \"symbol\": \"").append(trade.symbol()).append("\"")
+                    .append(", \"price\": ").append(trade.priceTicks())
+                    .append(", \"quantity\": ").append(trade.quantity())
                     .append("}");
         }
         json.append(trades.isEmpty() ? "]\n" : "\n  ]\n");
